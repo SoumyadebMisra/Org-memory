@@ -12,6 +12,12 @@
 - [x] Verify PostgreSQL, Neo4j, and Redis reach healthy status with `docker compose up --wait`. Used `POSTGRES_PORT=15432` because port 5432 was already in use.
 - [ ] Review foundation design together before starting week 2.
 
+### Codex Cloud development
+
+- [x] Add a lockfile-based setup script and document the Cloud configuration and preview commands.
+- [x] Verify dependency installation, the webpack build, type-checking, and both HTTP entry points in a clean local checkout.
+- [ ] Publish the private Codex Cloud environment and verify both apps in a new Cloud task.
+
 ## Upcoming milestones
 
 - [ ] Week 2 · Tenant authorization, migrations and CI.
