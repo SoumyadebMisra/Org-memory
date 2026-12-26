@@ -57,6 +57,37 @@ Check API liveness with `curl -fsS http://127.0.0.1:8002/health` from the Cloud 
 
 After setup succeeds, publish the private environment. In the ChatGPT mobile app, open Codex and select `OrgMemory` to start a task.
 
+## Company API
+
+Start PostgreSQL with `docker compose up -d --wait postgres` after setting up the local `.env` file. Set `ORGMEMORY_DATABASE_URL` in the API and operator shells to a PostgreSQL connection string. The following example uses the sample local credentials and assumes the API runs on the Cloud development port.
+
+```sh
+cd backend
+export ORGMEMORY_DATABASE_URL=postgresql://orgmemory:orgmemory-local@127.0.0.1:5432/orgmemory
+uv run --locked python -m app.manage migrate
+company_id=$(uv run --locked python -m app.manage create-company "Example company")
+user_id=$(uv run --locked python -c 'from uuid import uuid4; print(uuid4())')
+token=$(uv run --locked python -m app.manage grant "$company_id" "$user_id" admin)
+curl -fsS -X POST "http://127.0.0.1:8002/companies/$company_id/documents" \
+  -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+  -d '{"title":"Release plan","content":"Synthetic draft"}'
+```
+
+Use `grant COMPANY_ID USER_ID employee` to provision read-only access for another user. Credentials expire after 30 days. Running `grant` again for the same membership changes its role and replaces its credential. `revoke COMPANY_ID USER_ID` removes that membership. These are operator commands. Keep issued credentials private and use HTTPS when sending them outside the local machine.
+
+| Route under `/companies/{company_id}` | Admin | Employee |
+| --- | --- | --- |
+| `POST /documents` with JSON `title` and `content` | Create | |
+| `GET /documents` | List | List |
+| `GET /documents/{document_id}` | Read | Read |
+| `PUT /documents/{document_id}` with JSON `title` and `content` | Replace | |
+| `GET /graph` | Read | Read |
+| `PUT /graph` with JSON `nodes` and `edges` | Replace | |
+
+The document list returns IDs and titles. Pass `limit` and the last returned ID as `after` to page through it. Document content is stored as submitted text. The manually maintained graph starts empty. Nodes have a UUID `id` and a `label`. Edges have `source` and `target` node UUIDs and a `label`. Document ingestion and graph projection are future work.
+
+From `backend`, set `ORGMEMORY_TEST_DATABASE_URL` to a dedicated PostgreSQL test database and run `uv run --locked python -m pytest -q` to exercise the company permission checks.
+
 ## Project documents
 
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)

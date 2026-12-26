@@ -26,4 +26,9 @@
 - [ ] Weeks 9–10 · Graph projection, search and decision UI.
 - [ ] Weeks 11–12 · Operational verification and pilot decision.
 
-The first planned maintainer implementation is a repository authorization predicate. Verify two users in the same tenant receive different access when their repository grants differ, and that a grant from one tenant cannot authorize access in another.
+## Phase 2 · Company documents and access
+
+- [x] Add company memberships, operator-issued bearer credentials, and an initial PostgreSQL migration.
+- [x] Add company document creation, listing, reading, and replacement. Add read and replacement endpoints for the manually maintained company graph.
+- [x] Cover role permissions, company isolation, credential rotation, expiration, and revocation with PostgreSQL-backed tests.
+- [ ] Add repository grants for future GitHub sources, pgvector enablement, and CI.
